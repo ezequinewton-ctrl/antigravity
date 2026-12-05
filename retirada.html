@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F3D3E" />
+  <title>Retirada de Encomenda | Condomínio Torres de San Telmo</title>
+  <meta name="description" content="Visualize a foto da sua encomenda e confirme a retirada na portaria do Condomínio Torres de San Telmo." />
+
+  <!-- Tipografia Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#F0F7F7',
+              100: '#D9ECEC',
+              600: '#16696B',
+              700: '#115355',
+              800: '#0F3D3E',
+              900: '#0A292A'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #F4F6F8;
+      color: #0F172A;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    .btn-tactile {
+      transition: transform 0.12s cubic-bezier(0.2, 0, 0, 1), background-color 0.15s ease;
+    }
+
+    .btn-tactile:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .safe-bottom {
+      padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+    }
+
+    .spinner {
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #FFFFFF;
+      border-radius: 9999px;
+      animation: spin 0.75s linear infinite;
+    }
+
+    .spinner-dark {
+      border: 3px solid rgba(15, 61, 62, 0.18);
+      border-top-color: #0F3D3E;
+      border-radius: 9999px;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-fade-up {
+      animation: fadeUp 0.24s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-brand-100 selection:text-brand-900">
+
+  <div class="min-h-screen max-w-lg mx-auto flex flex-col bg-slate-50 shadow-sm">
+
+    <!-- Cabeçalho do Condomínio -->
+    <header class="bg-brand-800 text-white px-5 py-4 shadow-md">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-teal-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+          </svg>
+        </div>
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-widest text-teal-200/90">Condomínio</p>
+          <h1 class="text-lg font-extrabold leading-tight">Torres de San Telmo</h1>
+        </div>
+      </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 px-4 py-5 safe-bottom flex flex-col">
+
+      <!-- ESTADO 1: CARREGANDO DADOS DA ENCOMENDA -->
+      <section id="estado-carregando" class="flex-1 flex flex-col items-center justify-center py-16 text-center">
+        <div class="spinner-dark w-10 h-10 mb-4"></div>
+        <h2 class="text-base font-bold text-slate-800">Consultando sua encomenda...</h2>
+        <p class="text-xs text-slate-500 mt-1">Aguarde um instante enquanto buscamos os dados na portaria.</p>
+      </section>
+
+      <!-- ESTADO 2: ERRO OU ID INVÁLIDO -->
+      <section id="estado-erro" class="bg-white rounded-3xl p-6 border border-rose-200 shadow-sm text-center my-auto hidden">
+        <div class="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-3">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+          </svg>
+        </div>
+        <h2 id="titulo-erro" class="text-lg font-extrabold text-slate-900">Encomenda não localizada</h2>
+        <p id="mensagem-erro" class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+          Verifique se o link recebido no WhatsApp está completo ou consulte a portaria.
+        </p>
+        <button type="button" id="btn-tentar-novamente" class="btn-tactile mt-5 px-5 py-3 rounded-2xl bg-brand-800 text-white text-sm font-bold">
+          Tentar Novamente
+        </button>
+      </section>
+
+      <!-- ESTADO 3: DETALHES DA ENCOMENDA + AÇÃO / COMPROVANTE -->
+      <section id="estado-encomenda" class="space-y-4 animate-fade-up hidden">
+
+        <!-- Selo de Status no Topo -->
+        <div id="banner-status-pendente" class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-2 hidden">
+          <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+            <span class="text-xs font-extrabold uppercase tracking-wide text-amber-900">Aguardando Retirada na Portaria</span>
+          </div>
+          <span id="protocolo-topo" class="text-[11px] font-mono font-bold text-amber-800/80"></span>
+        </div>
+
+        <!-- COMPROVANTE DE RETIRADA (EXIBIDO QUANDO STATUS = RETIRADO) -->
+        <div id="card-comprovante" class="p-5 rounded-3xl bg-emerald-600 text-white shadow-lg shadow-emerald-600/20 hidden">
+          <div class="flex items-start gap-3.5">
+            <div class="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              </svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-bold uppercase tracking-wider text-emerald-100">Comprovante Digital</p>
+              <h2 class="text-lg font-extrabold leading-snug mt-0.5">Encomenda Retirada</h2>
+              <div class="mt-3 pt-3 border-t border-white/20 space-y-1 text-sm">
+                <p class="text-emerald-50">
+                  Data e hora exatas da retirada:
+                </p>
+                <p id="valor-data-retirada" class="text-base font-extrabold text-white tracking-tight"></p>
+                <p id="valor-protocolo-comprovante" class="text-xs font-mono text-emerald-100 pt-1"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Foto da Encomenda -->
+        <div class="bg-white rounded-3xl p-3 border border-slate-200/90 shadow-sm">
+          <div class="relative rounded-2xl overflow-hidden bg-slate-900 min-h-[220px] flex items-center justify-center">
+            <img
+              id="img-encomenda"
+              src=""
+              alt="Foto da encomenda registrada na portaria"
+              referrerpolicy="no-referrer"
+              class="w-full max-h-80 object-contain cursor-zoom-in"
+            />
+            <div id="fallback-sem-foto" class="p-6 text-center text-slate-300 text-xs hidden">
+              <p class="font-semibold">Não foi possível carregar a miniatura automática.</p>
+              <a id="link-abrir-foto-externa" href="#" target="_blank" rel="noopener noreferrer" class="inline-block mt-2 underline text-teal-300 font-bold">
+                Abrir foto diretamente no Google Drive
+              </a>
+            </div>
+          </div>
+          <p class="text-[11px] text-center text-slate-400 font-medium mt-2">Toque na imagem para ampliar</p>
+        </div>
+
+        <!-- Dados do Destinatário e Prazos -->
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-sm space-y-4">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Morador Destinatário</p>
+            <p id="valor-morador" class="text-lg font-extrabold text-slate-900 mt-0.5"></p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 pt-3 border-t border-slate-100">
+            <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/60">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Bloco / Torre</p>
+              <p id="valor-bloco" class="text-base font-extrabold text-brand-800 mt-0.5"></p>
+            </div>
+            <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/60">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Apartamento</p>
+              <p id="valor-apto" class="text-base font-extrabold text-brand-800 mt-0.5"></p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <div class="rounded-2xl p-3.5 bg-slate-50 border border-slate-200/60">
+              <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Data de Chegada</p>
+              <p id="valor-chegada" class="text-sm font-bold text-slate-800 mt-0.5"></p>
+            </div>
+
+            <div id="box-data-limite" class="rounded-2xl p-3.5 bg-slate-50 border border-slate-200/60">
+              <p id="label-data-limite" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Prazo Limite</p>
+              <p id="valor-limite" class="text-sm font-bold text-slate-800 mt-0.5"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Área de Ação: Confirmar Retirada (oculta se já retirado) -->
+        <div id="container-botao-confirmar" class="pt-1 hidden">
+          <button
+            type="button"
+            id="btn-abrir-confirmacao"
+            class="btn-tactile w-full min-h-[60px] px-6 py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2.5"
+          >
+            <svg class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>Confirmar Retirada</span>
+          </button>
+          <p class="text-xs text-center text-slate-500 mt-2.5 px-2">
+            Toque acima somente quando já estiver retirando o pacote na portaria.
+          </p>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL DE CONFIRMAÇÃO ("Você já está com a encomenda em mãos?")        -->
+  <!-- ===================================================================== -->
+  <div id="modal-confirmar-retirada" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-4 hidden">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-fade-up">
+      <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mb-3.5">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m8.25 3v6.75m0 0l-3-3m3 3l3-3M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+        </svg>
+      </div>
+
+      <h3 class="text-lg font-extrabold text-slate-900 leading-snug">
+        Você já está com a encomenda em mãos?
+      </h3>
+      <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+        Ao confirmar, a encomenda será registrada como <strong>Retirada</strong> com a data e hora atuais e não poderá ser desfeita.
+      </p>
+
+      <div class="grid grid-cols-2 gap-2.5 mt-6">
+        <button
+          type="button"
+          id="btn-cancelar-modal"
+          class="btn-tactile py-3.5 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm"
+        >
+          Ainda não
+        </button>
+        <button
+          type="button"
+          id="btn-confirmar-modal"
+          class="btn-tactile py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-extrabold text-sm flex items-center justify-center gap-2"
+        >
+          <span id="spinner-confirmacao" class="spinner w-4 h-4 hidden"></span>
+          <span id="texto-btn-confirmacao">Sim, confirmar</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ZOOM DA FOTO -->
+  <div id="modal-zoom" class="fixed inset-0 z-50 bg-black/90 flex flex-col items-center justify-center p-4 hidden">
+    <button type="button" id="btn-fechar-zoom" class="self-end mb-3 px-3.5 py-2 rounded-xl bg-white/15 text-white text-xs font-bold">
+      Fechar ✕
+    </button>
+    <img id="img-zoom" src="" alt="Foto ampliada da encomenda" referrerpolicy="no-referrer" class="max-w-full max-h-[82vh] rounded-2xl object-contain" />
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-xs w-[90%] px-4 py-3 rounded-2xl bg-slate-900 text-white text-sm font-semibold shadow-xl text-center pointer-events-none opacity-0 transition-opacity duration-200"></div>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DA TELA DO MORADOR (TUDO INLINE)                               -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO DA API GOOGLE APPS SCRIPT
+    // =========================================================================
+    const APPS_SCRIPT_URL = 'COLE_AQUI_A_URL_DO_APPS_SCRIPT';
+    const STORAGE_API_OVERRIDE_KEY = 'san_telmo_apps_script_url_v1';
+
+    const paramsUrl = new URLSearchParams(window.location.search);
+    const idEncomenda = (paramsUrl.get('id') || '').trim();
+
+    let encomendaAtual = null;
+    let confirmando = false;
+    let toastTimeout = null;
+
+    const el = {
+      estadoCarregando: document.getElementById('estado-carregando'),
+      estadoErro: document.getElementById('estado-erro'),
+      tituloErro: document.getElementById('titulo-erro'),
+      mensagemErro: document.getElementById('mensagem-erro'),
+      btnTentarNovamente: document.getElementById('btn-tentar-novamente'),
+
+      estadoEncomenda: document.getElementById('estado-encomenda'),
+      bannerStatusPendente: document.getElementById('banner-status-pendente'),
+      protocoloTopo: document.getElementById('protocolo-topo'),
+      cardComprovante: document.getElementById('card-comprovante'),
+      valorDataRetirada: document.getElementById('valor-data-retirada'),
+      valorProtocoloComprovante: document.getElementById('valor-protocolo-comprovante'),
+
+      imgEncomenda: document.getElementById('img-encomenda'),
+      fallbackSemFoto: document.getElementById('fallback-sem-foto'),
+      linkAbrirFotoExterna: document.getElementById('link-abrir-foto-externa'),
+
+      valorMorador: document.getElementById('valor-morador'),
+      valorBloco: document.getElementById('valor-bloco'),
+      valorApto: document.getElementById('valor-apto'),
+      valorChegada: document.getElementById('valor-chegada'),
+      boxDataLimite: document.getElementById('box-data-limite'),
+      labelDataLimite: document.getElementById('label-data-limite'),
+      valorLimite: document.getElementById('valor-limite'),
+
+      containerBotaoConfirmar: document.getElementById('container-botao-confirmar'),
+      btnAbrirConfirmacao: document.getElementById('btn-abrir-confirmacao'),
+
+      modalConfirmar: document.getElementById('modal-confirmar-retirada'),
+      btnCancelarModal: document.getElementById('btn-cancelar-modal'),
+      btnConfirmarModal: document.getElementById('btn-confirmar-modal'),
+      spinnerConfirmacao: document.getElementById('spinner-confirmacao'),
+      textoBtnConfirmacao: document.getElementById('texto-btn-confirmacao'),
+
+      modalZoom: document.getElementById('modal-zoom'),
+      imgZoom: document.getElementById('img-zoom'),
+      btnFecharZoom: document.getElementById('btn-fechar-zoom'),
+      toast: document.getElementById('toast')
+    };
+
+    function obterUrlApi() {
+      const fixa = (APPS_SCRIPT_URL || '').trim();
+      if (fixa && fixa.startsWith('https://script.google.com/')) {
+        return fixa;
+      }
+      const override = (localStorage.getItem(STORAGE_API_OVERRIDE_KEY) || '').trim();
+      if (override && override.startsWith('https://script.google.com/')) {
+        return override;
+      }
+      return '';
+    }
+
+    function mostrarToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.remove('opacity-0');
+      el.toast.classList.add('opacity-100');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.toast.classList.remove('opacity-100');
+        el.toast.classList.add('opacity-0');
+      }, 3200);
+    }
+
+    function parseDataBrOuIso(texto) {
+      if (!texto) return null;
+      const limpo = String(texto).trim();
+      const matchBr = limpo.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+|,\s*|\s+às\s+)(\d{2}):(\d{2})(?::(\d{2}))?/i);
+      if (matchBr) {
+        const [, dia, mes, ano, hora, min, seg] = matchBr;
+        return new Date(Number(ano), Number(mes) - 1, Number(dia), Number(hora), Number(min), Number(seg || 0));
+      }
+      const matchCurto = limpo.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (matchCurto) {
+        const [, dia, mes, ano] = matchCurto;
+        return new Date(Number(ano), Number(mes) - 1, Number(dia), 23, 59, 59);
+      }
+      const d = new Date(limpo);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function exibirErro(titulo, mensagem) {
+      el.estadoCarregando.classList.add('hidden');
+      el.estadoEncomenda.classList.add('hidden');
+      el.tituloErro.textContent = titulo;
+      el.mensagemErro.textContent = mensagem;
+      el.estadoErro.classList.remove('hidden');
+    }
+
+    async function carregarEncomenda() {
+      if (!idEncomenda) {
+        exibirErro(
+          'Código da encomenda ausente',
+          'Acesse esta página através do link completo enviado para o seu WhatsApp pela portaria.'
+        );
+        el.btnTentarNovamente.classList.add('hidden');
+        return;
+      }
+
+      const baseUrl = obterUrlApi();
+      if (!baseUrl) {
+        exibirErro(
+          'Sistema em configuração',
+          'A constante APPS_SCRIPT_URL ainda não foi configurada no arquivo retirada.html.'
+        );
+        return;
+      }
+
+      el.estadoErro.classList.add('hidden');
+      el.estadoEncomenda.classList.add('hidden');
+      el.estadoCarregando.classList.remove('hidden');
+
+      try {
+        const url = new URL(baseUrl);
+        url.searchParams.set('action', 'getEncomenda');
+        url.searchParams.set('id', idEncomenda);
+        url.searchParams.set('_t', String(Date.now()));
+
+        const resp = await fetch(url.toString(), { method: 'GET', redirect: 'follow' });
+        if (!resp.ok) {
+          throw new Error(`Erro HTTP ${resp.status} ao consultar encomenda.`);
+        }
+        const json = await resp.json();
+        if (!json.ok || !json.encomenda) {
+          throw new Error(json.error || 'Encomenda não encontrada.');
+        }
+
+        encomendaAtual = json.encomenda;
+        renderizarEncomenda(encomendaAtual);
+      } catch (err) {
+        exibirErro(
+          'Não foi possível carregar a encomenda',
+          err.message || 'Verifique sua conexão com a internet e tente novamente.'
+        );
+      }
+    }
+
+    function renderizarEncomenda(dados) {
+      el.estadoCarregando.classList.add('hidden');
+      el.estadoErro.classList.add('hidden');
+      el.estadoEncomenda.classList.remove('hidden');
+
+      el.valorMorador.textContent = dados.morador || '—';
+      el.valorBloco.textContent = `Torre / Bloco ${dados.bloco || '—'}`;
+      el.valorApto.textContent = `Apto ${dados.apartamento || '—'}`;
+      el.valorChegada.textContent = dados.dataChegada || '—';
+      el.valorLimite.textContent = dados.dataLimite || '—';
+
+      // Configura imagem da encomenda
+      if (dados.urlFoto) {
+        el.imgEncomenda.classList.remove('hidden');
+        el.fallbackSemFoto.classList.add('hidden');
+        el.imgEncomenda.src = dados.urlFoto;
+        el.linkAbrirFotoExterna.href = dados.urlFoto;
+        el.imgEncomenda.onerror = () => {
+          el.imgEncomenda.classList.add('hidden');
+          el.fallbackSemFoto.classList.remove('hidden');
+        };
+      } else {
+        el.imgEncomenda.classList.add('hidden');
+        el.fallbackSemFoto.classList.remove('hidden');
+      }
+
+      const jaRetirada = String(dados.status || '').trim().toLowerCase() === 'retirado';
+
+      if (jaRetirada) {
+        // Oculta botão de confirmar e exibe comprovante com data e hora exatas
+        el.bannerStatusPendente.classList.add('hidden');
+        el.containerBotaoConfirmar.classList.add('hidden');
+        el.cardComprovante.classList.remove('hidden');
+
+        el.valorDataRetirada.textContent = dados.dataHoraRetirada || 'Confirmada no sistema';
+        el.valorProtocoloComprovante.textContent = `Protocolo: ${dados.idUnico}`;
+
+        el.boxDataLimite.className = 'rounded-2xl p-3.5 bg-slate-50 border border-slate-200/60';
+        el.labelDataLimite.className = 'text-[11px] font-bold uppercase tracking-wider text-slate-400';
+        el.labelDataLimite.textContent = 'Prazo Limite';
+        el.valorLimite.className = 'text-sm font-bold text-slate-800 mt-0.5';
+      } else {
+        // Ainda pendente: exibe botão de confirmação e destaca caso prazo tenha vencido
+        el.cardComprovante.classList.add('hidden');
+        el.bannerStatusPendente.classList.remove('hidden');
+        el.protocoloTopo.textContent = `#${dados.idUnico}`;
+        el.containerBotaoConfirmar.classList.remove('hidden');
+
+        const dataLimiteObj = parseDataBrOuIso(dados.dataLimite);
+        const atrasada = dataLimiteObj ? dataLimiteObj.getTime() < Date.now() : false;
+
+        if (atrasada) {
+          el.boxDataLimite.className = 'rounded-2xl p-3.5 bg-rose-50 border border-rose-300';
+          el.labelDataLimite.className = 'text-[11px] font-extrabold uppercase tracking-wider text-rose-700';
+          el.labelDataLimite.textContent = 'Prazo Limite (Vencido)';
+          el.valorLimite.className = 'text-sm font-extrabold text-rose-700 mt-0.5';
+        } else {
+          el.boxDataLimite.className = 'rounded-2xl p-3.5 bg-slate-50 border border-slate-200/60';
+          el.labelDataLimite.className = 'text-[11px] font-bold uppercase tracking-wider text-slate-400';
+          el.labelDataLimite.textContent = 'Prazo Limite';
+          el.valorLimite.className = 'text-sm font-bold text-slate-800 mt-0.5';
+        }
+      }
+    }
+
+    async function confirmarRetiradaMorador() {
+      if (!encomendaAtual || confirmando) return;
+
+      const baseUrl = obterUrlApi();
+      if (!baseUrl) {
+        mostrarToast('URL do servidor não configurada.');
+        return;
+      }
+
+      confirmando = true;
+      el.btnConfirmarModal.disabled = true;
+      el.btnCancelarModal.disabled = true;
+      el.spinnerConfirmacao.classList.remove('hidden');
+      el.textoBtnConfirmacao.textContent = 'Confirmando...';
+
+      try {
+        // Content-Type text/plain;charset=utf-8 evita preflight CORS no Google Apps Script
+        const resp = await fetch(baseUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify({
+            action: 'confirmarRetirada',
+            id: encomendaAtual.idUnico
+          }),
+          redirect: 'follow'
+        });
+
+        if (!resp.ok) {
+          throw new Error(`Erro HTTP ${resp.status} ao registrar retirada.`);
+        }
+
+        const json = await resp.json();
+        if (!json.ok) {
+          throw new Error(json.error || 'Não foi possível confirmar a retirada.');
+        }
+
+        encomendaAtual.status = 'Retirado';
+        encomendaAtual.dataHoraRetirada = json.dataHoraRetirada || '';
+
+        el.modalConfirmar.classList.add('hidden');
+        renderizarEncomenda(encomendaAtual);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        mostrarToast('Retirada confirmada com sucesso!');
+      } catch (err) {
+        mostrarToast(err.message || 'Erro ao confirmar retirada. Tente novamente.');
+      } finally {
+        confirmando = false;
+        el.btnConfirmarModal.disabled = false;
+        el.btnCancelarModal.disabled = false;
+        el.spinnerConfirmacao.classList.add('hidden');
+        el.textoBtnConfirmacao.textContent = 'Sim, confirmar';
+      }
+    }
+
+    // Listeners
+    el.btnTentarNovamente.addEventListener('click', carregarEncomenda);
+
+    el.btnAbrirConfirmacao.addEventListener('click', () => {
+      el.modalConfirmar.classList.remove('hidden');
+    });
+
+    el.btnCancelarModal.addEventListener('click', () => {
+      if (!confirmando) el.modalConfirmar.classList.add('hidden');
+    });
+
+    el.btnConfirmarModal.addEventListener('click', confirmarRetiradaMorador);
+
+    el.imgEncomenda.addEventListener('click', () => {
+      if (encomendaAtual && encomendaAtual.urlFoto) {
+        el.imgZoom.src = encomendaAtual.urlFoto;
+        el.modalZoom.classList.remove('hidden');
+      }
+    });
+
+    el.btnFecharZoom.addEventListener('click', () => el.modalZoom.classList.add('hidden'));
+    el.modalZoom.addEventListener('click', (e) => {
+      if (e.target === el.modalZoom) el.modalZoom.classList.add('hidden');
+    });
+
+    // Busca dados da encomenda ao carregar a página
+    carregarEncomenda();
+  </script>
+</body>
+</html>
