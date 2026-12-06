@@ -295,7 +295,6 @@
     // CONFIGURAÇÃO DA API GOOGLE APPS SCRIPT
     // =========================================================================
     const APPS_SCRIPT_URL = 'COLE_AQUI_A_URL_DO_APPS_SCRIPT';
-    const STORAGE_API_OVERRIDE_KEY = 'san_telmo_apps_script_url_v1';
 
     const paramsUrl = new URLSearchParams(window.location.search);
     const idEncomenda = (paramsUrl.get('id') || '').trim();
@@ -349,10 +348,6 @@
       const fixa = (APPS_SCRIPT_URL || '').trim();
       if (fixa && fixa.startsWith('https://script.google.com/')) {
         return fixa;
-      }
-      const override = (localStorage.getItem(STORAGE_API_OVERRIDE_KEY) || '').trim();
-      if (override && override.startsWith('https://script.google.com/')) {
-        return override;
       }
       return '';
     }
